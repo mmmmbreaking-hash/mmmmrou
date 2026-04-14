@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MI YANQI - 视觉设计师作品集</title>
+  
+  <!-- 1. 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 2. 引入 Lucide 图标库 -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- 3. 引入 React 核心库 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  
+  <!-- 4. 引入 Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          animation: {
+            'in': 'in 0.5s ease-out',
+            'zoom-in-95': 'zoom-in-95 0.3s ease-out',
+          },
+          keyframes: {
+            in: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            'zoom-in-95': {
+              '0%': { opacity: '0', transform: 'scale(0.95)' },
+              '100%': { opacity: '1', transform: 'scale(1)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 自定义样式补充 */
+    .glass-card { background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); backdrop-filter: blur(24px); }
+    .text-gradient { background: linear-gradient(to right, #fff 20%, #666 80%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .mask-fade { mask-image: linear-gradient(to right, transparent, black 35%); -webkit-mask-image: linear-gradient(to right, transparent, black 35%); }
+    
+    /* 简单的动画类 */
+    .animate-in { animation: in 0.5s ease-out; }
+    .zoom-in-95 { animation: zoom-in-95 0.3s ease-out; }
+  </style>
+</head>
+<body>
+  <!-- React 挂载点 -->
+  <div id="root"></div>
+
+  <!-- 你的 React 代码 -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ==========================================
+    // 图标兼容组件 (不用改)
+    // ==========================================
+    const Icon = ({ name, size = 24, className = "" }) => {
+      const iconRef = useRef(null);
+      useEffect(() => {
+        if (iconRef.current) {
+          lucide.createIcons(iconRef.current);
+        }
+      }, [name]);
+      return <i ref={iconRef} data-lucide={name} size={size} className={className} style={{width: size, height: size, display: 'inline-block'}}></i>;
+    };
+
+    // ==========================================
+    // 1. 数据配置
+    // ==========================================
+    const projects = [
+      {
+        id: 1,
+        title: "天奢国际酒吧VI系统",
+        category: "BRANDING · VI DESIGN",
+        award: "金点设计奖 / 品牌视觉设计类",
+        image: "https://i.postimg.cc/qMVTt7gG/1.jpg",
+        heroImage: "https://i.postimg.cc/qMVTt7gG/1.jpg",
+        description: "全套品牌视觉识别系统。为天奢酒吧打造极具辨识度的视觉语言，融合奢华夜生活美学与现代几何构图。",
+        images: [
+            "https://i.postimg.cc/qMVTt7gG/1.jpg", "https://i.postimg.cc/JzKVdcKL/2.jpg", "https://i.postimg.cc/CxJT6H73/3.jpg",
+            "https://i.postimg.cc/P5KsFzKk/4.jpg", "https://i.postimg.cc/KYHXmGd7/5.jpg", "https://i.postimg.cc/fLtGy4NP/6.jpg",
+            "https://i.postimg.cc/632kqsKJ/7.jpg", "https://i.postimg.cc/bJD7rXPq/8.jpg", "https://i.postimg.cc/ydMwSf6y/9.jpg"
+        ]
+      },
+      {
+        id: 2,
+        title: "BANNER商业视觉",
+        category: "WEB & UI DESIGN",
+        award: "站酷网 / 首页推荐设计",
+        image: "https://i.postimg.cc/vTQNJXMy/mi-yan-qi-zuo-pin-ji-yi-ya-suo-(1)-zhu-ye-zhuan-tu-pian-00015.jpg",
+        heroImage: "https://i.postimg.cc/QtBVrLgn/2-(1).png",
+        description: "高转化率网页首屏Banner设计，针对不同商业场景进行的视觉探索，涵盖3D渲染与平面排版的深度融合。",
+        images: [
+            "https://i.postimg.cc/QtBVrLgn/2-(1).png", "https://i.postimg.cc/fL6yzH5r/2-(1).jpg",
+            "https://i.postimg.cc/LXr59yvW/2-(2).png", "https://i.postimg.cc/fL3kh47q/2-(3).png"
+        ]
+      },
+      {
+        id: 3,
+        title: "展板视觉系统",
+        category: "EXHIBITION · SPACE",
+        award: "空间设计优秀奖",
+        image: "https://i.postimg.cc/mkZjRfy7/3-(1).jpg",
+        heroImage: "https://i.postimg.cc/mkZjRfy7/3-(1).jpg",
+        description: "大型线下峰会与品牌视觉延展设计。考虑现场人流视线与构图张力，打造极具冲击力的展陈视觉。",
+        images: [
+            "https://i.postimg.cc/mkZjRfy7/3-(1).jpg", "https://i.postimg.cc/hvCrty29/3-(2).jpg",
+            "https://i.postimg.cc/Kj9N8q0T/3-(3).jpg", "https://i.postimg.cc/FzPZHWTJ/3-(4).jpg",
+            "https://i.postimg.cc/Kj9N8q0J/3-(5).jpg", "https://i.postimg.cc/vTPzZq0N/3-(6).jpg",
+            "https://i.postimg.cc/zDpp7vqq/3-(7).jpg", "https://i.postimg.cc/zDpp7vq5/3-8.jpg"
+        ]
+      },
+      {
+        id: 5,
+        title: "医美艺术美相",
+        category: "COMMERCIAL AESTHETICS",
+        award: "医美行业视觉标杆",
+        image: "https://i.postimg.cc/cC7pkS4n/yuan-qi-yi-liao-ping-tai-quan-qiu-yi-shu-mei-xiang-hui-ning-xia-zhan1.jpg",
+        heroImage: "https://i.postimg.cc/cC7pkS4n/yuan-qi-yi-liao-ping-tai-quan-qiu-yi-shu-mei-xiang-hui-ning-xia-zhan1.jpg",
+        description: "源启医疗平台·全球艺术美相会。主导高端医美机构品牌升级，传递专业与艺术美学的高度融合。",
+        images: [
+            "https://i.postimg.cc/cC7pkS4n/yuan-qi-yi-liao-ping-tai-quan-qiu-yi-shu-mei-xiang-hui-ning-xia-zhan1.jpg",
+            "https://i.postimg.cc/d1CPdCbH/1.jpg", "https://i.postimg.cc/qqdfGRr8/2.jpg",
+            "https://i.postimg.cc/JnXVJXfq/5.jpg", "https://i.postimg.cc/76z87zFX/6.jpg",
+            "https://i.postimg.cc/Gt10j2rc/7.jpg", "https://i.postimg.cc/vTdRvByp/8.jpg",
+            "https://i.postimg.cc/KjyX5zFx/9.jpg", "https://i.postimg.cc/nrt81zZn/10.jpg"
+        ]
+      },
+      {
+        id: 6,
+        title: "Web UI 数字化",
+        category: "DIGITAL EXPERIENCE",
+        award: "UI创新设计奖",
+        image: "https://i.postimg.cc/1zNYYQJb/1.jpg",
+        heroImage: "https://i.postimg.cc/1zNYYQJb/1.jpg",
+        description: "现代感极强的Web界面规划，注重网格系统与信息层级的清晰传递。",
+        images: [
+            "https://i.postimg.cc/1zNYYQJb/1.jpg", "https://i.postimg.cc/tgVmmj2w/2.jpg", "https://i.postimg.cc/Njnz4M7z/3.jpg"
+        ]
+      },
+      {
+        id: 8,
+        title: "电商详情页设计",
+        category: "E-COMMERCE DESIGN",
+        award: "年度视觉营销案例",
+        image: "https://i.postimg.cc/Kj9N8q04/AKK-xiang-qing-ye.jpg",
+        heroImage: "https://i.postimg.cc/Kj9N8q04/AKK-xiang-qing-ye.jpg",
+        description: "包含益生菌与健康产品系列，深度拆解卖点，打造极具购买欲的长图视觉动线。",
+        images: [
+            "https://i.postimg.cc/j54cGdNc/xqy-psd.jpg",
+            "https://i.postimg.cc/jjNZ4hj5/37yi-sheng-jun.jpg",
+            "https://i.postimg.cc/Kj9N8q04/AKK-xiang-qing-ye.jpg",
+            "https://i.postimg.cc/1XRBPhrS/yi-sheng-jun.jpg"
+        ]
+      }
+    ];
+
+    const miscellaneousWorks = [
+      "https://i.postimg.cc/vmmF3BK3/9-(1).webp",
+      "https://i.postimg.cc/xddDtCZs/9-(1).jpg",
+      "https://i.postimg.cc/6QQJY3Ss/9-(1).png",
+      "https://i.postimg.cc/nz6yF1LV/9-(10).jpg",
+      "https://i.postimg.cc/przgpn9M/9-(11).jpg",
+      "https://i.postimg.cc/0jDLbJ6b/9-(12).jpg",
+      "https://i.postimg.cc/mkC0tFc9/9-(13).jpg",
+      "https://i.postimg.cc/SQ90ZHgt/9-(14).jpg",
+      "https://i.postimg.cc/mrrf8Dnn/9-(2).jpg",
+      "https://i.postimg.cc/SKt05403/9-(2).png",
+      "https://i.postimg.cc/8Cn83G8q/9-(2).webp",
+      "https://i.postimg.cc/4d7CR0sb/9-(4).jpg",
+      "https://i.postimg.cc/ZR1GbL58/9-(5).jpg",
+      "https://i.postimg.cc/PxpGn7T1/9-(6).jpg",
+      "https://i.postimg.cc/G2ZWLjmK/9-(7).jpg",
+      "https://i.postimg.cc/xCWwfP1Z/9-(8).jpg",
+      "https://i.postimg.cc/63DkWhQt/9-(9).jpg"
+    ];
+
+    // ==========================================
+    // 2. 通用交互组件
+    // ==========================================
+
+    const Lightbox = ({ imageUrl, onClose }) => {
+      if (!imageUrl) return null;
+      return (
+        <div 
+          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex justify-center overflow-y-auto cursor-zoom-out p-4 md:p-10"
+          onClick={onClose}
+        >
+          <button className="fixed top-8 right-8 text-white/50 hover:text-white transition-colors z-[110]">
+            <Icon name="x" size={40} />
+          </button>
+          <div className="max-w-5xl w-full zoom-in-95 duration-300 my-auto">
+            <img src={imageUrl} alt="Full view" className="w-full h-auto rounded-lg shadow-2xl" />
+          </div>
+        </div>
+      );
+    };
+
+    const CustomCursor = () => {
+      const [position, setPosition] = useState({ x: -100, y: -100 });
+      const [isHovering, setIsHovering] = useState(false);
+
+      useEffect(() => {
+        const handleMouseMove = (e) => {
+          setPosition({ x: e.clientX, y: e.clientY });
+          const target = e.target;
+          if (target.tagName === 'A' || target.tagName === 'BUTTON' || target.closest('[data-hoverable="true"]')) {
+            setIsHovering(true);
+          } else {
+            setIsHovering(false);
+          }
+        };
+        window.addEventListener('mousemove', handleMouseMove);
+        return () => window.removeEventListener('mousemove', handleMouseMove);
+      }, []);
+
+      return (
+        <>
+          <div 
+            className="fixed top-0 left-0 w-1.5 h-1.5 bg-white rounded-full pointer-events-none z-[9999] transform -translate-x-1/2 -translate-y-1/2 hidden md:block" 
+            style={{ left: position.x, top: position.y }} 
+          />
+          <div 
+            className={`fixed top-0 left-0 w-8 h-8 border border-white/30 rounded-full pointer-events-none z-[9998] transform -translate-x-1/2 -translate-y-1/2 transition-all duration-200 ease-out hidden md:block ${isHovering ? 'scale-[2.2] bg-white/10 border-white' : 'scale-100'}`} 
+            style={{ left: position.x, top: position.y }} 
+          />
+        </>
+      );
+    };
+
+    // ==========================================
+    // 3. 详情页组件 (全瀑布流展示)
+    // ==========================================
+
+    const ProjectDetail = ({ project, onBack }) => {
+      const [fullImg, setFullImg] = useState(null);
+      useEffect(() => { window.scrollTo(0, 0); }, [project]);
+
+      return (
+        <div className="min-h-screen pt-24 px-6 pb-32 animate-in fade-in slide-in-from-bottom-10 duration-1000 relative z-10">
+          <Lightbox imageUrl={fullImg} onClose={() => setFullImg(null)} />
+
+          <div className="max-w-7xl mx-auto">
+            <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-white mb-10 group transition-colors" data-hoverable="true">
+              <Icon name="chevron-left" size={18} />
+              <span className="text-[10px] font-black tracking-widest uppercase">返回首页</span>
+            </button>
+
+            <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-8">
+              <h1 className="text-4xl md:text-6xl font-black tracking-tighter leading-none">{project.title}</h1>
+              <div className="text-right">
+                <p className="text-purple-400 text-[10px] font-black tracking-widest mb-1 uppercase">{project.category}</p>
+                <div className="flex items-center gap-2 text-yellow-500/80 text-[10px] justify-end font-bold">
+                  <Icon name="trophy" size={12} /> {project.award}
+                </div>
+              </div>
+            </div>
+
+            {/* 核心大图展示 */}
+            <div className="relative aspect-[21/9] w-full rounded-[40px] overflow-hidden mb-20 glass-card">
+              <img src={project.heroImage} alt={project.title} className="w-full h-full object-cover opacity-80" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+              <div className="absolute bottom-8 left-8 md:bottom-12 md:left-12 max-w-2xl">
+                <p className="text-lg md:text-xl text-gray-300 font-light leading-relaxed italic opacity-90">"{project.description}"</p>
+              </div>
+            </div>
+
+            {/* 详情瀑布流模块 */}
+            <div className="mb-20">
+              <div className="flex items-center gap-4 mb-10">
+                <div className="p-2 rounded-full bg-purple-500/10 text-purple-500">
+                  <Icon name="layout-grid" size={16} />
+                </div>
+                <span className="text-[10px] font-black tracking-[0.3em] text-gray-400 uppercase">Gallery // 错落详陈</span>
+                <div className="h-[1px] flex-1 bg-white/5"></div>
+              </div>
+              
+              <div className="columns-2 md:columns-3 gap-8 space-y-8">
+                {project.images.map((img, idx) => (
+                  <div 
+                    key={idx} 
+                    className="break-inside-avoid relative group rounded-[24px] overflow-hidden glass-card border border-white/5 shadow-xl cursor-pointer"
+                    onClick={() => setFullImg(img)}
+                    data-hoverable="true"
+                  >
+                    <img 
+                        src={img} 
+                        alt={`Gallery ${idx}`} 
+                        className="w-full h-auto group-hover:scale-[1.05] transition-transform duration-1000 ease-out" 
+                        loading="lazy" 
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                       <div className="flex flex-col items-center gap-3">
+                         <Icon name="maximize-2" size={32} className="text-white animate-pulse" />
+                         <span className="text-[9px] font-black tracking-widest text-white uppercase">点击查看原图</span>
+                       </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ==========================================
+    // 4. 主页面
+    // ==========================================
+
+    function App() {
+      const [selected, setSelected] = useState(null);
+      const [homeLightbox, setHomeLightbox] = useState(null);
+
+      return (
+        <div className="bg-[#030303] min-h-screen text-white font-sans selection:bg-purple-500/40 overflow-x-hidden">
+          <CustomCursor />
+          <Lightbox imageUrl={homeLightbox} onClose={() => setHomeLightbox(null)} />
+          
+          <style>{`
+            .glass-card { background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); backdrop-filter: blur(24px); }
+            .text-gradient { background: linear-gradient(to right, #fff 20%, #666 80%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+            .mask-fade { mask-image: linear-gradient(to right, transparent, black 35%); -webkit-mask-image: linear-gradient(to right, transparent, black 35%); }
+          `}</style>
+
+          {/* 动态背景光 */}
+          <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+            <div className="absolute top-[0%] left-[-10%] w-[60vw] h-[60vw] bg-purple-900/5 blur-[160px] rounded-full" />
+            <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] bg-blue-900/5 blur-[160px] rounded-full" />
+          </div>
+
+          <nav className="fixed top-0 w-full z-50 p-6 md:p-10 mix-blend-difference">
+            <div className="max-w-7xl mx-auto flex justify-between items-center">
+              <div className="text-xl font-black tracking-tighter cursor-pointer" onClick={() => setSelected(null)} data-hoverable="true">
+                MI<span className="text-purple-500">.</span>
+              </div>
+              <div className="flex gap-8 text-[9px] font-black tracking-[0.3em] uppercase text-gray-500">
+                <button onClick={() => setSelected(null)} className="hover:text-white transition-colors" data-hoverable="true">Works</button>
+                <a href="#resume" className="hover:text-white transition-colors" data-hoverable="true">Resume</a>
+              </div>
+            </div>
+          </nav>
+
+          {selected ? (
+            <ProjectDetail project={selected} onBack={() => setSelected(null)} />
+          ) : (
+            <>
+              <header className="pt-48 pb-32 px-6 text-center">
+                 <h1 className="text-7xl md:text-[10rem] font-black tracking-tighter mb-8 leading-[0.8] select-none">
+                    VISUAL <br/><span className="text-gradient">DESIGN.</span>
+                 </h1>
+                 <div className="flex items-center justify-center gap-6 text-gray-600 text-[10px] uppercase tracking-[0.5em] font-bold">
+                    <span className="w-12 h-[1px] bg-white/10"></span>
+                    Digital Portfolio 2026
+                    <span className="w-12 h-[1px] bg-white/10"></span>
+                 </div>
+              </header>
+
+              {/* 模块 1：核心作品目录 */}
+              <section className="max-w-7xl mx-auto px-6 pb-40 flex flex-col lg:flex-row gap-0">
+                <div className="lg:w-1/3 pr-10 hidden lg:block">
+                  <div className="sticky top-40">
+                    <div className="flex items-center gap-3 text-purple-500 text-[9px] font-black tracking-[0.3em] uppercase mb-5">
+                       <span className="relative flex h-1.5 w-1.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-purple-500"></span>
+                       </span>
+                       Archive
+                    </div>
+                    <p className="text-gray-500 text-[11px] font-light max-w-[150px] leading-relaxed italic">
+                      精选视觉案例：涵盖VI、展陈、UI及商业详情设计。
+                    </p>
+                  </div>
+                </div>
+
+                <div className="lg:w-2/3 flex flex-col gap-10">
+                  {projects.map((p) => (
+                    <div 
+                      key={p.id}
+                      onClick={() => setSelected(p)}
+                      className="group flex flex-col md:flex-row h-auto md:h-[320px] bg-[#070707] border border-white/[0.02] rounded-[32px] overflow-hidden hover:bg-[#0b0b0b] hover:border-white/[0.08] transition-all duration-700 cursor-pointer relative shadow-lg"
+                      data-hoverable="true"
+                    >
+                      <div className="flex-1 p-8 md:p-12 flex flex-col justify-center relative z-20">
+                        <p className="text-purple-500/60 text-[9px] font-black tracking-[0.2em] mb-3 uppercase">{p.category}</p>
+                        <h3 className="text-3xl md:text-4xl font-black mb-4 group-hover:translate-x-1 transition-transform duration-500">{p.title}</h3>
+                        <p className="text-gray-500 text-xs md:text-sm line-clamp-2 max-w-sm mb-8 leading-relaxed font-light opacity-80">{p.description}</p>
+                        <div className="mt-auto flex items-center gap-3 text-purple-400/50 text-[9px] font-black uppercase tracking-[0.2em]">
+                           <span>{p.category}</span>
+                        </div>
+                      </div>
+
+                      <div className="w-full md:w-[45%] h-[240px] md:h-full relative overflow-hidden mask-fade">
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#070707] via-transparent to-transparent z-10"></div>
+                        <img src={p.image} className="w-full h-full object-cover grayscale-[40%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-[2s] ease-out" alt={p.title} />
+                        <div className="absolute top-8 right-8 z-20 w-12 h-12 rounded-full glass-card flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+                          <Icon name="arrow-up-right" size={20} className="text-white" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* 模块 1.5：散装作品展示 (瀑布流布局) */}
+              <section className="max-w-7xl mx-auto px-6 pb-48 flex flex-col lg:flex-row gap-0">
+                 <div className="lg:w-1/3 pr-10 hidden lg:block">
+                   <div className="sticky top-40">
+                     <div className="flex items-center gap-3 text-purple-400 text-[9px] font-black tracking-[0.3em] uppercase mb-5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                        Daily Explorations
+                     </div>
+                     <h2 className="text-2xl font-black mb-4 tracking-widest text-white">AI跑图+练习作品</h2>
+                     <p className="text-gray-500 text-[11px] font-light max-w-[150px] leading-relaxed italic">
+                        日常视觉探索与散装作品合集：包含海报排版、图形实验与创意视觉。
+                     </p>
+                   </div>
+                 </div>
+
+                 <div className="lg:w-2/3">
+                    <div className="columns-2 md:columns-3 gap-6 space-y-6">
+                      {miscellaneousWorks.map((imgUrl, idx) => (
+                        <div 
+                          key={idx} 
+                          className="break-inside-avoid relative group rounded-[20px] overflow-hidden glass-card cursor-pointer border border-white/5 shadow-lg"
+                          onClick={() => setHomeLightbox(imgUrl)}
+                          data-hoverable="true"
+                        >
+                          <img 
+                            src={imgUrl} 
+                            alt={`Misc artwork ${idx + 1}`} 
+                            className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" 
+                            loading="lazy" 
+                          />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                             <Icon name="maximize-2" size={24} className="text-white animate-bounce" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                 </div>
+              </section>
+
+              {/* 模块 2：个人简历 */}
+              <section id="resume" className="max-w-7xl mx-auto px-6 pb-48 flex flex-col lg:flex-row gap-0">
+                 <div className="lg:w-1/3 pr-10 hidden lg:block">
+                   <div className="sticky top-40">
+                     <div className="flex items-center gap-3 text-gray-400 text-[9px] font-black tracking-[0.3em] uppercase mb-5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                        Resume
+                     </div>
+                     <p className="text-gray-500 text-[11px] font-light max-w-[160px] leading-relaxed italic">
+                        9年视觉与企划经验，专注将商业策略转化为极具张力的视觉语言。
+                     </p>
+                   </div>
+                 </div>
+
+                 <div className="lg:w-2/3 flex flex-col gap-6">
+                    <div className="glass-card rounded-[32px] p-10 md:p-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-8 relative overflow-hidden group">
+                       <div className="absolute top-0 right-0 w-64 h-64 bg-purple-900/10 rounded-full blur-[80px] group-hover:bg-purple-600/20 transition-colors duration-700"></div>
+                       <div className="relative z-10">
+                         <h2 className="text-4xl font-black mb-3 tracking-widest">米晏齐 <span className="text-purple-500 ml-2">MI YANQI</span></h2>
+                         <p className="text-gray-400 text-[11px] tracking-widest uppercase font-bold">视觉设计师 / 品牌企划 / 运营设计</p>
+                       </div>
+                       <div className="text-left md:text-right flex flex-col gap-3 relative z-10">
+                          <a href="tel:15809618180" className="text-sm font-mono text-gray-300 hover:text-white transition-colors" data-hoverable="true">15809618180</a>
+                          <a href="mailto:mmmm.breaking@gmail.com" className="text-sm font-mono text-gray-300 hover:text-white transition-colors" data-hoverable="true">mmmm.breaking@gmail.com</a>
+                       </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="glass-card rounded-[32px] p-8 md:p-10">
+                         <h3 className="text-[10px] font-black text-purple-500 tracking-[0.2em] uppercase mb-8">Work Experience</h3>
+                         <div className="space-y-8 relative before:absolute before:inset-0 before:ml-[5px] before:-translate-x-px before:h-full before:w-[1px] before:bg-gradient-to-b before:from-purple-500/50 before:via-white/10 before:to-transparent">
+                            <div className="relative pl-6">
+                              <span className="absolute left-0 top-1.5 w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)]"></span>
+                              <div className="text-[10px] text-gray-500 font-mono mb-2">2021.10 - 2025.01</div>
+                              <div className="font-bold text-sm mb-1 tracking-wider">宁夏泰联能源集团</div>
+                              <div className="text-[11px] text-purple-400/80 mb-3 font-medium">品牌公关企划部</div>
+                              <p className="text-[11px] text-gray-400 leading-relaxed font-light">
+                                主导集团品牌视觉体系，统筹宣发；独立完成App/网页UI交互；对接多方主导中蒙跨境提案视觉。
+                              </p>
+                            </div>
+                            <div className="relative pl-6">
+                              <span className="absolute left-[2px] top-1.5 w-1 h-1 rounded-full bg-white/40"></span>
+                              <div className="text-[10px] text-gray-500 font-mono mb-2">2016.03 - 2020.09</div>
+                              <div className="font-bold text-sm mb-1 tracking-wider">携手文化传播 等</div>
+                              <div className="text-[11px] text-gray-400 mb-3 font-medium">设计组长 / 运营经理</div>
+                              <p className="text-[11px] text-gray-400 leading-relaxed font-light">
+                                负责多行业全案视觉设计、招生策划与用户运营。制定投放策略并优化转化路径。
+                              </p>
+                            </div>
+                         </div>
+                      </div>
+
+                      <div className="flex flex-col gap-6">
+                         <div className="glass-card rounded-[32px] p-8 md:p-10 flex-1">
+                           <h3 className="text-[10px] font-black text-gray-400 tracking-[0.2em] uppercase mb-6">Education</h3>
+                           <div className="font-bold text-sm mb-2 tracking-wider">宁夏工商大学</div>
+                           <div className="text-[11px] text-gray-400 mb-3 font-medium">新媒体信息 / 2014 - 2017</div>
+                           <p className="text-[11px] text-gray-500 leading-relaxed font-light">主修多媒体设计、广告艺术、数字媒体、市场营销等。</p>
+                         </div>
+                         <div className="glass-card rounded-[32px] p-8 md:p-10 flex-1 bg-gradient-to-br from-white/[0.02] to-transparent">
+                           <h3 className="text-[10px] font-black text-gray-400 tracking-[0.2em] uppercase mb-5">Core Profile</h3>
+                           <p className="text-[11px] text-gray-300 leading-loose italic font-light">
+                             "具备从0到1搭建品牌视觉体系的能力。擅长将商业策略转化为视觉语言，兼顾创意表达与落地执行。"
+                           </p>
+                         </div>
+                      </div>
+                    </div>
+                 </div>
+              </section>
+            </>
+          )}
+
+          <footer className="border-t border-white/5 py-24 px-10 text-center text-gray-600">
+             <div className="text-[6rem] font-black text-white/[0.02] leading-none mb-8 select-none tracking-tighter">MI YANQI</div>
+             <p className="text-[9px] font-black tracking-[0.3em] uppercase italic">Visual Architect · 2026 Edition</p>
+          </footer>
+        </div>
+      );
+    }
+
+    // 渲染 React 应用
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
